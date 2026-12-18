@@ -81,7 +81,8 @@ Plusieurs ressources utilisées par le code d'origine avaient changé ou disparu
 
 GitHub Pages ne sert que des pages statiques : Airflow ne peut pas y tourner. J'ai donc séparé le calcul de l'affichage.
 
-- **GitHub Actions :** trois fois par semaine, une machine de 16 Go démarre les douze services, laisse le DAG collecter pendant 4 heures, enregistre les trajets collectés dans le dépôt, puis republie la page.
+- **Données initiales :** les sources rejouent 2019 en temps réel, donc une heure de trajets demande une heure de collecte. Un script calcule d'abord un mois complet, novembre 2019, avec les règles du pipeline : la page a des résultats dès le départ.
+- **GitHub Actions :** cinq fois par semaine, une machine de 16 Go démarre les douze services, laisse le DAG collecter pendant une heure, enregistre les trajets collectés dans le dépôt, puis republie la page.
 - **Des moyennes exactes :** chaque collecte garde le nombre de trajets et la somme des durées, pour chaque combinaison. Les collectes s'additionnent donc sans fausser les moyennes.
 - **GitHub Pages :** la page affiche la comparaison, avec des filtres par jour, tranche horaire et quartier, et l'historique des collectes.
 - **GitHub Codespaces :** tout le projet, Airflow compris, peut être relancé dans le navigateur.
@@ -97,6 +98,6 @@ GitHub Pages ne sert que des pages statiques : Airflow ne peut pas y tourner. J'
 
 ## 6. Limites et enseignements
 
-- **Une démonstration, pas une étude de mobilité :** les moyennes reposent sur un échantillon de 2019 et sur les seules heures de collecte.
+- **Une démonstration, pas une étude de mobilité :** les moyennes reposent sur un échantillon de 2019, d'environ un trajet sur huit, pris surtout en novembre.
 - **Rejouer des données décale le calendrier :** le 18 décembre 2019 était un mercredi, le 18 décembre 2026 est un vendredi. La page publiée utilise donc le jour du trajet d'origine.
 - **Ce que je retiens :** séparer le calcul de la restitution, vérifier ce qu'une tâche fait quand elle échoue (un fichier déjà copié n'est jamais retraité), et documenter chaque écart avec le code source.
