@@ -104,10 +104,28 @@ GitHub Pages ne sert que des fichiers : ni l'API ni le collecteur ne peuvent y t
 - **Automatisation et publication :** GitHub Actions, GitHub Pages
 - **Qualité :** 26 tests automatiques, sans accès réseau
 
-## 8. Limites et suite
+## 8. Limites et améliorations
 
-- **Le direct ne couvre que les eaux finlandaises.** Ailleurs, il faudrait de l'AIS par satellite, qui est payant.
-- **Les émissions sont des ordres de grandeur.** Le modèle n'est pas encore calibré. La prochaine étape est de le comparer aux émissions déclarées par les navires dans la base européenne THETIS-MRV.
-- **La suite :** suivre l'historique des pavillons et des propriétaires, puis donner l'alerte quand un vieux navire met le cap sur une plage de démantèlement, surtout là où les règles sont peu appliquées.
+### Les limites actuelles
+
+- **Une couverture limitée à la Finlande.** Le direct s'arrête aux eaux finlandaises. Ailleurs, il faudrait de l'AIS par satellite, qui est payant. Les plages de démantèlement d'Asie du Sud ne sont donc pas encore visibles.
+- **Des émissions estimées, pas mesurées.** La marge est de ±30 % et le modèle n'est pas encore calibré. La consommation des grands ferries est probablement surestimée.
+- **Des fiches incomplètes.** Le 18 décembre 2026, l'âge n'était connu que pour 557 des 1 016 navires suivis. Près de 120 n'avaient pas de dimensions : leur CO₂ ne peut pas être estimé.
+- **Des matières dangereuses probables, pas constatées.** Elles sont déduites de l'âge et du poids du navire, sans accès à son inventaire réel.
+
+### Les améliorations prévues
+
+1. **Calibrer le modèle** avec les émissions déclarées par les navires dans la base européenne THETIS-MRV.
+2. **Suivre les données écologiques** des sites de démantèlement, comme la qualité de l'eau, des sédiments et de l'air.
+3. **Enrichir mon jeu de données** pour suivre l'impact de chaque navire démantelé :
+   - **sur l'environnement :** les matières dangereuses et les polluants rejetés ;
+   - **sur la population :** la santé des ouvriers et des habitants qui vivent autour des plages ;
+   - **sur les fonds marins :** la destruction de la faune et de la flore.
+4. **Suivre la vie du navire après son démantèlement :** l'acier recyclé, les équipements revendus et les déchets qui restent.
+5. **Suivre les pavillons et les propriétaires** dans le temps, pour repérer les changements juste avant la fin de vie.
+6. **Connaître la fin de vie réelle,** avec la liste des navires démantelés de l'ONG Shipbreaking Platform et la liste européenne des chantiers agréés.
+7. **Donner l'alerte** quand un vieux navire met le cap sur une plage de démantèlement, surtout là où les règles sont peu appliquées.
+8. **Étendre la couverture** aux zones stratégiques, navire par navire, avec de l'AIS par satellite.
+9. **Industrialiser la collecte** avec Airflow et MySQL.
 
 _Données : Fintraffic / digitraffic.fi (CC BY 4.0), Wikidata (CC0) et IMF PortWatch. Fond de carte : © OpenStreetMap, © CARTO. Captures du 18 décembre 2026._
