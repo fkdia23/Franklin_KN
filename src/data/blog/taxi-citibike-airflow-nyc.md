@@ -45,6 +45,10 @@ Entre deux quartiers de New York, à une heure donnée, vaut-il mieux prendre un
 - **Citi Bike :** chaque trajet indique les coordonnées GPS des stations.
 - **Publication par lots :** les données réelles ne sont publiées que par mois ou par année. Il faut donc simuler un flux continu, puis rapprocher les deux sources sur un même découpage géographique.
 
+Une fois chaque station située dans une zone de taxi, seules **96 zones sur 263** contiennent une station Citi Bike. La comparaison porte donc sur les trajets entre ces zones, à Manhattan, à Brooklyn et dans une partie du Queens.
+
+![Carte des zones de taxi de New York avec les stations Citi Bike : 58 zones couvertes sur 69 à Manhattan, 29 sur 61 à Brooklyn, 9 sur 69 dans le Queens et aucune dans le Bronx, à Staten Island ou à Newark](../../assets/images/nyc-transport/couverture-zones.png)
+
 ## 2. L'architecture
 
 1. **Importer :** au premier démarrage, un échantillon des trajets de 2019 est chargé dans PostgreSQL. DuckDB convertit les fichiers Parquet des taxis.
