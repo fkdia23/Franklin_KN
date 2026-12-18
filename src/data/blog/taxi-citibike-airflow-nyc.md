@@ -83,9 +83,11 @@ Plusieurs ressources utilisées par le code d'origine avaient changé ou disparu
 GitHub Pages ne sert que des pages statiques : Airflow ne peut pas y tourner. J'ai donc séparé le calcul de l'affichage.
 
 - **Données initiales :** un script calcule d'abord un mois complet, novembre 2019, avec les règles du pipeline. La page a donc des résultats dès le départ.
-- **GitHub Actions :** chaque jour, une machine de 16 Go démarre les douze services et demande à Airflow la journée de la veille. Le DAG la charge en une seule exécution, les trajets sont enregistrés dans le dépôt, puis la page est republiée. L'ensemble prend environ cinq minutes.
+- **Collecte incrémentale :** une machine GitHub de 16 Go démarre les douze services, et Airflow charge en une seule exécution les trajets terminés depuis la collecte précédente. Ils s'ajoutent aux résultats, qui grandissent avec le temps, puis la page est republiée.
+- **Une collecte déclenche la suivante :** la première attend 30 minutes, puis 1 h, 2 h, et enfin 3 h 30 à chaque fois. GitHub retient la collecte pendant l'attente, sans occuper de machine.
+- **Le gros import une fois par mois :** les bases sources sont gardées en cache. Les collectes suivantes les reprennent au lieu de tout télécharger.
 - **Des moyennes exactes :** chaque collecte garde le nombre de trajets et la somme des durées, pour chaque combinaison. Les collectes s'additionnent donc sans fausser les moyennes.
-- **GitHub Pages :** la page affiche la comparaison, avec des filtres par jour, tranche horaire et quartier, et l'historique des collectes.
+- **GitHub Pages :** la page affiche la comparaison, avec des filtres par jour, tranche horaire et quartier, et l'historique des collectes. Une page ouverte affiche les nouveaux résultats sans être rechargée.
 - **GitHub Codespaces :** tout le projet, Airflow compris, peut être relancé dans le navigateur.
 
 ## 5. Stack technique
