@@ -47,7 +47,14 @@ Entre deux quartiers de New York, à une heure donnée, vaut-il mieux prendre un
 
 Une fois chaque station située dans une zone de taxi, seules **96 zones sur 263** contiennent une station Citi Bike. La comparaison porte donc sur les trajets entre ces zones, à Manhattan, à Brooklyn et dans une partie du Queens.
 
-![Carte des zones de taxi de New York avec les stations Citi Bike : 58 zones couvertes sur 69 à Manhattan, 29 sur 61 à Brooklyn, 9 sur 69 dans le Queens et aucune dans le Bronx, à Staten Island ou à Newark](../../assets/images/nyc-transport/couverture-zones.png)
+<iframe
+  src="https://fkdia23.github.io/airflow-nyc-transportation-pipeline/carte.html"
+  title="Carte interactive des zones de taxi de New York et des stations Citi Bike"
+  loading="lazy"
+  style="display: block; width: 100%; height: 640px; border: 0;"
+></iframe>
+
+[Ouvrir la carte interactive en grand](https://fkdia23.github.io/airflow-nyc-transportation-pipeline/#coverage-title)
 
 ## 2. L'architecture
 
