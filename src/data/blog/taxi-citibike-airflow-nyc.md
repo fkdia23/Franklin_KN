@@ -76,13 +76,14 @@ Plusieurs ressources utilisées par le code d'origine avaient changé ou disparu
 - **Données hors périmètre :** les fichiers de Jersey City, dont aucune station n'est dans une zone de taxi, ont été remplacés par ceux de New York.
 - **Synchronisation :** le DAG démarrait à la même minute que l'export des fichiers taxi et copiait parfois un fichier vide. Il tourne désormais 5 minutes après.
 - **Calendrier :** la base taxi n'importait que quatre mois de l'année. Elle importe maintenant le mois en cours et ses deux voisins.
+- **Windows et Linux :** le scheduler installait le code du projet en écrivant dans le dossier source. Docker Desktop l'accepte sous Windows, mais Linux le refuse : sur GitHub, Airflow redémarrait en boucle. `PYTHONPATH` remplace cette installation.
 
 ## 4. Automatiser la collecte et la publication
 
 GitHub Pages ne sert que des pages statiques : Airflow ne peut pas y tourner. J'ai donc séparé le calcul de l'affichage.
 
-- **Données initiales :** les sources rejouent 2019 en temps réel, donc une heure de trajets demande une heure de collecte. Un script calcule d'abord un mois complet, novembre 2019, avec les règles du pipeline : la page a des résultats dès le départ.
-- **GitHub Actions :** cinq fois par semaine, une machine de 16 Go démarre les douze services, laisse le DAG collecter pendant une heure, enregistre les trajets collectés dans le dépôt, puis republie la page.
+- **Données initiales :** un script calcule d'abord un mois complet, novembre 2019, avec les règles du pipeline. La page a donc des résultats dès le départ.
+- **GitHub Actions :** chaque jour, une machine de 16 Go démarre les douze services et demande à Airflow la journée de la veille. Le DAG la charge en une seule exécution, les trajets sont enregistrés dans le dépôt, puis la page est republiée. L'ensemble prend environ cinq minutes.
 - **Des moyennes exactes :** chaque collecte garde le nombre de trajets et la somme des durées, pour chaque combinaison. Les collectes s'additionnent donc sans fausser les moyennes.
 - **GitHub Pages :** la page affiche la comparaison, avec des filtres par jour, tranche horaire et quartier, et l'historique des collectes.
 - **GitHub Codespaces :** tout le projet, Airflow compris, peut être relancé dans le navigateur.
