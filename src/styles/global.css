@@ -69,6 +69,10 @@
   body {
     margin: 0;
     width: 100%;
+  }
+  /* Le body grandit avec le contenu (min-h-svh garde le pied de page en bas) :
+     avec height: 100%, le header collant décrochait après un écran */
+  html {
     height: 100%;
   }
   body {
@@ -97,9 +101,9 @@
   @apply text-foreground underline decoration-accent decoration-2 underline-offset-[7px];
 }
 
-/* Boutons d'action (accueil, À propos) */
+/* Boutons d'action (accueil, À propos) — 44 px de haut sur mobile */
 .btn {
-  @apply inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors;
+  @apply inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors max-sm:min-h-11;
 }
 .btn-primary {
   @apply border-primary bg-primary text-primary-foreground hover:bg-primary/90;
@@ -122,6 +126,65 @@ details > summary.list-none::-webkit-details-marker {
 /* Anything that has been anchored to should have extra scroll margin */
 :target {
   scroll-margin-block: 1rem;
+}
+
+/* ===== Header mobile (< 640 px) : collant, masqué quand on descend ===== */
+@media (max-width: 639.98px) {
+  /* Laisse la place du header collant au-dessus des ancres */
+  :target {
+    scroll-margin-top: 4.5rem;
+  }
+  .site-header {
+    transition: transform 0.25s ease;
+  }
+  .site-header[data-hidden]:not(:focus-within) {
+    transform: translateY(-100%);
+  }
+}
+/* ===== Accueil mobile : bio repliée sur 3 lignes, boutons cachés ===== */
+@media (max-width: 639.98px) {
+  .hero-bio[data-clamped] {
+    /* 3 lignes de 1rem × 1.625 (leading-relaxed) */
+    max-height: 4.875rem;
+    overflow: hidden;
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - 1.75rem),
+      transparent
+    );
+  }
+  .hero-bio[data-clamped] ~ .hero-actions {
+    display: none;
+  }
+}
+
+/* Menu ouvert : la page derrière ne défile plus */
+html.menu-open {
+  overflow: hidden;
+}
+[data-mobile-menu]:not([hidden]) .mobile-menu-panel {
+  animation: menu-in 0.18s ease-out;
+}
+[data-mobile-menu]:not([hidden]) .mobile-menu-backdrop {
+  animation: fade-in 0.18s ease-out;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  [data-mobile-menu] * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 /* ===== Comparaison côte à côte (utilisable directement dans les .md) =====

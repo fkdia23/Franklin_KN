@@ -166,7 +166,7 @@ const nextPost =
     </figure>
 
     {/* 2. Puis le grand titre, la description et les informations */}
-    <p class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+    <p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:mt-8">
       <a
         href={`${localizePath("/posts/", lang)}?categorie=${category}`}
         class="font-semibold tracking-wide text-accent uppercase hover:underline"
@@ -191,11 +191,13 @@ const nextPost =
     </p>
     <h1
       transition:name={slugifyStr(title)}
-      class="mt-3 inline-block text-[2rem] leading-[1.12] font-bold tracking-tight sm:text-[2.75rem]"
+      class="mt-3 inline-block text-[1.75rem] leading-[1.15] font-bold tracking-tight sm:text-[2.75rem] sm:leading-[1.12]"
     >
       {title}
     </h1>
-    <p class="mt-4 text-lg leading-relaxed text-muted-foreground sm:text-xl">
+    <p
+      class="mt-4 text-[1.0625rem] leading-relaxed text-muted-foreground sm:text-xl"
+    >
       {description}
     </p>
     <div class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1">

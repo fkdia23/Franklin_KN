@@ -24,7 +24,6 @@ const latestPosts = getLocalizedPosts(await getCollection("blog"), lang).slice(
   SITE.postPerIndex
 );
 
-
 const copy = {
   fr: {
     alt: `Portrait de ${SITE.name}`,
@@ -36,6 +35,8 @@ const copy = {
     ],
     cta: "Voir les posts",
     about: "À propos",
+    more: "Lire la suite",
+    less: "Réduire",
   },
   en: {
     alt: `Portrait of ${SITE.name}`,
@@ -46,6 +47,8 @@ const copy = {
     ],
     cta: "See the posts",
     about: "About",
+    more: "Read more",
+    less: "Show less",
   },
 }[lang];
 ---
@@ -54,10 +57,13 @@ const copy = {
   <Header />
 
   <main id="main-content" data-layout="index" data-home={home}>
-    <!-- PRÉSENTATION -->
-    <section id="hero" class="pt-10 pb-14 sm:pt-16">
+    <!-- PRÉSENTATION
+         Mobile : photo à côté du titre, bio repliée sur 3 lignes (« Lire la
+         suite ») et boutons visibles une fois dépliée, pour voir les projets
+         dès l'ouverture. Desktop : texte complet, photo à droite. -->
+    <section id="hero" class="pt-6 pb-8 sm:pt-16 sm:pb-14">
       <div
-        class="flex flex-col gap-8 sm:flex-row-reverse sm:items-center sm:gap-12"
+        class="grid grid-cols-[auto_1fr] items-center gap-x-3 sm:flex sm:flex-row-reverse sm:gap-12"
       >
         <!-- Cadre de l'ancien site : anneau fin aux couleurs du thème, séparé
              de la photo par un liseré de la couleur du fond -->
@@ -65,28 +71,54 @@ const copy = {
           src={profilePhoto}
           alt={copy.alt}
           widths={[160, 320, 384]}
-          sizes="(min-width: 640px) 192px, 160px"
+          sizes="(min-width: 640px) 192px, 64px"
           loading="eager"
-          class="m-1 size-40 shrink-0 rounded-full object-cover ring-2 ring-accent/50 ring-offset-4 ring-offset-background sm:size-48"
+          class="m-1 size-16 shrink-0 rounded-full object-cover ring-2 ring-accent/50 ring-offset-2 ring-offset-background sm:size-48 sm:ring-offset-4"
         />
 
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0 flex-1 max-sm:contents">
           <h1
-            class="text-[1.75rem] leading-tight font-bold tracking-tight sm:text-[2.1rem]"
+            class="text-[1.3rem] leading-tight font-bold tracking-tight sm:text-[2.1rem]"
           >
             {copy.hello}
-            <span class="whitespace-nowrap"><WordmarkCore /></span>
+            <span class="block sm:inline sm:whitespace-nowrap"
+              ><WordmarkCore /></span
+            >
           </h1>
-          <div class="mt-5 space-y-4 text-[1.0625rem] leading-relaxed">
+          <div
+            id="hero-bio"
+            data-hero-bio
+            data-clamped
+            class="hero-bio space-y-4 leading-relaxed max-sm:col-span-2 max-sm:mt-4 sm:mt-5 sm:text-[1.0625rem]"
+          >
             {copy.text.map(paragraph => <p set:html={paragraph} />)}
           </div>
+          <button
+            type="button"
+            data-hero-more
+            data-label-more={copy.more}
+            data-label-less={copy.less}
+            aria-expanded="false"
+            aria-controls="hero-bio"
+            class="col-span-2 mt-1.5 justify-self-start py-1 text-sm font-medium text-accent hover:underline sm:hidden"
+          >
+            {copy.more}
+          </button>
 
-          <div class="mt-7 flex flex-wrap gap-3">
-            <a href={postsHref} class="btn btn-primary">
+          <div
+            class="hero-actions mt-7 flex flex-wrap gap-3 max-sm:col-span-2 max-sm:mt-5"
+          >
+            <a
+              href={postsHref}
+              class="btn btn-primary max-sm:flex-1 max-sm:justify-center"
+            >
               {copy.cta}
               <IconArrowRight class="size-4 rtl:-rotate-180" />
             </a>
-            <a href={localizePath("/about/", lang)} class="btn btn-secondary">
+            <a
+              href={localizePath("/about/", lang)}
+              class="btn btn-secondary max-sm:flex-1 max-sm:justify-center"
+            >
               {copy.about}
             </a>
           </div>
@@ -98,7 +130,7 @@ const copy = {
     {
       latestPosts.length > 0 && (
         <section id="posts" class="pb-16">
-          <div class="mb-6 flex items-baseline justify-between border-b border-border pb-3">
+          <div class="mb-4 flex items-baseline justify-between border-b border-border pb-3 sm:mb-6">
             <h2 class="text-xl font-semibold tracking-tight">
               {t("posts.latest")}
             </h2>
@@ -123,6 +155,31 @@ const copy = {
 </Layout>
 
 <script>
+  // Mobile : « Lire la suite » déplie la bio (et fait apparaître les boutons)
+  document.addEventListener("astro:page-load", () => {
+    const bio = document.querySelector<HTMLElement>("[data-hero-bio]");
+    const more = document.querySelector<HTMLButtonElement>("[data-hero-more]");
+    if (!bio || !more) return;
+
+    // Texte assez court pour tenir en 3 lignes : rien à replier
+    if (
+      window.matchMedia("(max-width: 639.98px)").matches &&
+      bio.scrollHeight <= bio.clientHeight + 1
+    ) {
+      bio.removeAttribute("data-clamped");
+      more.hidden = true;
+      return;
+    }
+
+    more.addEventListener("click", () => {
+      const expand = bio.hasAttribute("data-clamped");
+      bio.toggleAttribute("data-clamped", !expand);
+      more.setAttribute("aria-expanded", String(expand));
+      more.textContent =
+        (expand ? more.dataset.labelLess : more.dataset.labelMore) ?? "";
+    });
+  });
+
   // Le bouton « Retour » d'un post ramène à l'accueil de la bonne langue
   document.addEventListener("astro:page-load", () => {
     const main = document.querySelector<HTMLElement>("#main-content");
