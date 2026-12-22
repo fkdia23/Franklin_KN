@@ -1,7 +1,7 @@
 ---
 author: Franklin KANA NGUEDIA
-pubDatetime: 2026-12-22T21:00:00.000Z
-modDatetime: 2026-12-22T21:00:00.000Z
+pubDatetime: 2026-12-22T20:05:00.000Z
+modDatetime: 2026-12-22T20:05:00.000Z
 title: "Airbus Ship Detection (Kaggle) : segmenter chaque navire sur 200 000 images satellite"
 slug: kaggle-airbus
 featured: false
