@@ -234,18 +234,18 @@ const nextPost =
     }
 
     {/* Sommaire repliable — petits écrans */}
-    <details
-      class="group mt-6 rounded-md border border-border bg-muted/30 px-4 py-3 min-[1340px]:hidden"
-    >
-      <summary
-        class="cursor-pointer list-none text-sm font-semibold tracking-wide text-foreground uppercase select-none"
-      >
-        {t("toc.title")}
-      </summary>
-      <div class="mt-3">
-        <TableOfContents {headings} heading={false} />
-      </div>
-    </details>
+    {
+      headings.length > 0 && (
+        <details class="group mt-6 rounded-md border border-border bg-muted/30 px-4 py-3 min-[1340px]:hidden">
+          <summary class="cursor-pointer list-none text-sm font-semibold tracking-wide text-foreground uppercase select-none">
+            {t("toc.title")}
+          </summary>
+          <div class="mt-3">
+            <TableOfContents {headings} heading={false} />
+          </div>
+        </details>
+      )
+    }
 
     <div class="relative">
       <article
@@ -256,13 +256,15 @@ const nextPost =
       </article>
 
       {/* Sommaire vertical sticky — grands écrans */}
-      <aside
-        class="absolute start-full top-0 hidden h-full ps-8 min-[1340px]:block"
-      >
-        <div class="sticky top-20 w-56">
-          <TableOfContents {headings} />
-        </div>
-      </aside>
+      {
+        headings.length > 0 && (
+          <aside class="absolute start-full top-0 hidden h-full ps-8 min-[1340px]:block">
+            <div class="sticky top-20 w-56">
+              <TableOfContents {headings} />
+            </div>
+          </aside>
+        )
+      }
     </div>
 
     <hr class="my-8 border-border" />

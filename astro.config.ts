@@ -1,6 +1,8 @@
 import { defineConfig, envField } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time";
 import { remarkAlerts } from "./src/plugins/remark-alerts";
 import { remarkKnowledgeFiles } from "./src/plugins/remark-knowledge-files";
@@ -30,7 +32,15 @@ export default defineConfig({
     react(),
   ],
   markdown: {
-    remarkPlugins: [remarkReadingTime, remarkAlerts, remarkKnowledgeFiles],
+    remarkPlugins: [
+      // Formules LaTeX entre $$…$$ ; le $ simple reste un signe dollar
+      [remarkMath, { singleDollarTextMath: false }],
+      remarkReadingTime,
+      remarkAlerts,
+      remarkKnowledgeFiles,
+    ],
+    // Rendu en MathML au build : ni feuille de style ni police à charger
+    rehypePlugins: [[rehypeKatex, { output: "mathml" }]],
     shikiConfig: {
       // For more themes, visit https://shiki.style/themes
       themes: { light: "min-light", dark: "night-owl" },

@@ -28,6 +28,8 @@ const blog = defineCollection({
       // Langue du post ; une traduction pointe vers le slug de l'original
       lang: z.enum(["fr", "en"]).default("fr"),
       translationOf: z.string().optional(),
+      // Page de calculs d'une fiche : slug de la fiche. Absente des listes.
+      calculsDe: z.string().optional(),
       // Couverture (16:9 conseillé) : cartes, en-tête du post, aperçu de lien
       cover: image().optional(),
       coverAlt: z.string().optional(),

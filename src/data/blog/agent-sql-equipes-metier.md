@@ -2,7 +2,7 @@
 author: Franklin KANA NGUEDIA
 pubDatetime: 2026-02-05T09:00:00.000Z
 modDatetime: 2026-02-05T09:00:00.000Z
-title: Agent SQL pour équipes métier — démocratiser l'accès aux données
+title: "Interroger une base SQL en français"
 slug: agent-sql-equipes-metier
 featured: true
 draft: false
@@ -15,49 +15,27 @@ github: https://github.com/fkdia23/text-to-sql-to-text
 cover: ../../assets/images/covers/text-to-sql.png
 coverAlt: "Interface Gradio : question en langage naturel, requête SQL générée et résultats"
 description: >
-  Un assistant SQL en langage naturel permettant à des non-techniciens
-  d'interroger des bases PostgreSQL sans assistance technique, avec une
-  architecture FastAPI + LLaMA + Docker + Gradio sécurisée.
+  Un prototype Gradio où un modèle de langage écrit la requête SQL et où l'utilisateur la relit avant de l'exécuter.
 ---
 
-J'ai développé un **assistant SQL en langage naturel** permettant à des utilisateurs non techniciens d'interroger des bases de données métier (PostgreSQL) **sans aucune assistance technique**. L'objectif : démocratiser l'accès à la donnée tout en gardant un haut niveau de sécurité.
+« Quels sont les clients ayant dépensé plus de 1 000 € ? » Répondre à cette question demande une jointure, une somme et un filtre. Mon prototype laisse un modèle de langage écrire la requête SQL, puis l'exécute.
 
-- Code source : https://github.com/fkdia23/text-to-sql-to-text
+L'interface est faite avec Gradio. On tape sa question, le modèle propose une requête, on peut la relire et la corriger dans la page, puis un second bouton la lance. Cette relecture est utile, car une requête fausse peut très bien renvoyer un résultat crédible.
 
----
+Le modèle est un Llama 3.1 de 70 milliards de paramètres, appelé par l'API d'OpenRouter. Il reçoit des exemples de questions avec leur requête, et sa température est réglée à 0 pour limiter les variations. Il existe aussi une version PostgreSQL, qui exécute la requête sans relecture. Les deux bases tournent dans Docker.
 
-- **Langage naturel → SQL → réponse :** l'utilisateur pose sa question en français, l'agent génère la requête, l'exécute et restitue le résultat en langage clair.
-- **Sécurité renforcée :** validation des requêtes, gestion des permissions et logs d'audit.
-- **Architecture conteneurisée :** déploiement reproductible via Docker.
+Pour « Liste les 5 produits les plus vendus avec leur catégorie », voici ce que le modèle a produit :
 
-## 1. Le défi : la donnée reste prisonnière des équipes techniques
+```sql
+SELECT T2.Name, T1.GenreId, COUNT(T1.TrackId) AS Nombre_Vente
+FROM Track AS T1
+INNER JOIN Genre AS T2 ON T1.GenreId = T2.GenreId
+GROUP BY T2.Name, T1.GenreId
+ORDER BY Nombre_Vente DESC LIMIT 5
+```
 
-- **Contexte :** les équipes métier dépendent souvent des analystes ou développeurs pour obtenir une simple extraction de données.
-- **Conséquence :** délais, surcharge des équipes data, sous-exploitation des bases existantes.
-- **Objectif :** donner de l'autonomie aux métiers tout en encadrant strictement l'accès aux données.
+La requête s'exécute sans erreur et répond à côté. Elle compte les morceaux du catalogue par genre, alors que les ventes sont dans la table InvoiceLine.
 
-## 2. La solution : un agent text-to-SQL-to-text
+Rien n'empêche aujourd'hui le modèle d'écrire un DELETE, et le programme l'exécuterait. Avant de confier l'outil à une équipe, il faudrait un compte de base de données en lecture seule, une liste de tables autorisées et un journal des requêtes. Il faudrait aussi mesurer la part de bonnes réponses sur un jeu de questions connues.
 
-1. **Compréhension** : l'utilisateur formule sa demande en langage naturel (ex. « Liste les 5 produits les plus vendus par catégorie »).
-2. **Génération** : le LLM produit une requête SQL à partir du schéma de la base.
-3. **Validation** : la requête est analysée et filtrée avant exécution (lecture seule, contrôle des tables autorisées).
-4. **Exécution & restitution** : le résultat est exécuté sur PostgreSQL puis reformulé en langage naturel.
-
-## 3. Stack technique
-
-- **API** : FastAPI (Python), asynchrone
-- **Modèle** : LLaMA pour la génération SQL
-- **Base de données** : PostgreSQL
-- **Interface** : Gradio pour une démo accessible
-- **Infrastructure** : Docker pour la conteneurisation
-- **Sécurité** : validation des requêtes, gestion des permissions, logs d'audit
-
-## 4. Sécurité et gouvernance
-
-- **Validation des requêtes** : interdiction des opérations destructrices, restriction aux requêtes de lecture.
-- **Gestion des permissions** : contrôle des tables et colonnes accessibles selon le profil.
-- **Logs d'audit** : traçabilité complète des requêtes générées et exécutées.
-
-## 5. Lien avec le poste
-
-Ce projet illustre la **conception de solutions d'intégration et de valorisation des données** pour différents métiers, ainsi que la maîtrise des **bonnes pratiques DevOps Big Data** et des **pipelines conteneurisés** — au cœur des responsabilités d'un Data Scientist junior tourné vers l'usage métier.
+[Vidéo de démonstration](https://drive.google.com/file/d/1ORayWwbPbKX1VJAoMioohyViK-akN4u8/preview)

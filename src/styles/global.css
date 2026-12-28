@@ -373,3 +373,55 @@ html.menu-open {
     transparent
   );
 }
+
+/* ===== Impression : une fiche tient sur une page A4 ===== */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 15mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    font-size: 9.5pt;
+  }
+  .site-header,
+  footer,
+  aside,
+  #main-content > figure,
+  #main-content > details,
+  #main-content > hr,
+  #main-content > ul,
+  #main-content [data-pagefind-ignore],
+  #article video,
+  a[href="#main-content"],
+  .btn,
+  #back-button {
+    display: none !important;
+  }
+  #main-content {
+    max-width: none;
+    padding: 0;
+  }
+  #main-content > h1 {
+    font-size: 17pt;
+  }
+  #main-content > p {
+    margin-top: 0.4rem;
+    font-size: 10pt;
+  }
+  #article {
+    max-width: none;
+    margin-top: 0.75rem;
+    font-size: 9.5pt;
+    line-height: 1.42;
+  }
+  #article :is(p, pre) {
+    margin-block: 0.5rem;
+  }
+  #article img {
+    max-height: 48mm;
+    width: auto;
+    margin-block: 0.5rem;
+  }
+}

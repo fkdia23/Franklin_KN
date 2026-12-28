@@ -2,7 +2,7 @@
 author: Franklin KANA NGUEDIA
 pubDatetime: 2026-03-10T09:00:00.000Z
 modDatetime: 2026-03-10T09:00:00.000Z
-title: MLOps médical — industrialisation de l'IA à l'échelle entreprise
+title: "Du notebook au conteneur : classer des maisons par prix"
 slug: mlops-medical-kubeflow
 featured: false
 draft: false
@@ -13,49 +13,15 @@ tags:
   - Monitoring
 github: https://github.com/fkdia23/kubeflow
 description: >
-  Automatisation complète du cycle de vie des modèles IA avec Jenkins,
-  Kubeflow, tests automatisés et monitoring temps réel, avec rollback
-  instantané pour une fiabilité 24/7.
+  Nettoyage et réseau de neurones sur 1 460 maisons, exécutés dans Docker. L'automatisation avec Jenkins reste à finir.
 ---
 
-J'ai mis en place une **plateforme MLOps** automatisant l'intégralité du cycle de vie des modèles d'IA dans un contexte médical : entraînement, tests, déploiement, monitoring et amélioration continue.
+Ce projet d'apprentissage part d'un jeu de données de 1 460 maisons et cherche à prédire la tranche de prix de chacune. Le but était de sortir un modèle du notebook pour le faire tourner dans un conteneur.
 
-- Code source : https://github.com/fkdia23/kubeflow
+Les données demandent d'abord du nettoyage. La colonne PoolQC, qui note la qualité de la piscine, est vide à 99,5 %. Presque aucune maison n'a de piscine : le vide est une information, et la colonne ne sert à rien pour la plupart des lignes. J'ai supprimé les quatre colonnes les plus creuses. Pour la qualité de la cheminée, j'ai remplacé le vide par « No Fireplace ».
 
----
+J'ai découpé les prix en quatre tranches selon les quartiles, puis entraîné un petit réseau de neurones avec Keras, avec et sans SMOTE. Cette méthode fabrique des exemples pour les classes trop rares. Elle n'avait presque rien à corriger ici, car des quartiles donnent par construction quatre groupes de même taille. Le découpage entre entraînement et test venait en plus après SMOTE, ce qui peut gonfler les résultats. Je ferais aujourd'hui l'inverse.
 
+Un Dockerfile convertit le notebook en script et l'exécute dans une image Jupyter. La même version de Python et des bibliothèques sert donc partout.
 
-- **Automatisation de bout en bout :** Jenkins + Kubeflow orchestrent l'ensemble du cycle de vie des modèles.
-- **Fiabilité 24/7 :** monitoring temps réel et **rollback instantané** en cas de dégradation.
-- **Amélioration continue :** boucle de réentraînement et de redéploiement automatisée.
-
-## 1. Le défi : passer du POC au modèle industrialisé
-
-- **Contexte :** un modèle performant en notebook ne suffit pas ; il doit être **reproductible, monitoré et fiable** en production.
-- **Enjeux médicaux :** exigences fortes de traçabilité, de disponibilité et de contrôle des versions.
-- **Objectif :** industrialiser le cycle de vie complet des modèles, de l'entraînement au monitoring.
-
-## 2. La solution : un pipeline CI/CD pour le machine learning
-
-1. **Intégration continue (Jenkins)** : déclenchement automatique des pipelines à chaque évolution du code ou des données.
-2. **Orchestration (Kubeflow)** : workflows ML reproductibles et scalables sur Kubernetes.
-3. **Tests automatisés** : validation des données, des performances du modèle et de la non-régression.
-4. **Déploiement** : mise en production contrôlée avec versioning des modèles.
-5. **Monitoring temps réel** : suivi des métriques de performance et détection de dérive (drift).
-
-## 3. Fiabilité et résilience
-
-- **Monitoring temps réel** : alertes sur les dégradations de performance ou de latence.
-- **Rollback instantané** : retour à la version stable précédente sans interruption de service.
-- **Amélioration continue** : réentraînement automatisé sur de nouvelles données validées.
-
-## 4. Stack technique
-
-- **CI/CD** : Jenkins
-- **Orchestration ML** : Kubeflow sur Kubernetes
-- **Tests** : pipelines de tests automatisés (données + modèle)
-- **Monitoring** : suivi des métriques temps réel et dashboards
-
-## 5. Lien avec le poste
-
-Ce projet met en avant des compétences en **architecture Big Data robuste et DevOps**, la maîtrise des **pipelines complexes** ainsi que la **gestion de la scalabilité et de la résilience** des systèmes — des atouts essentiels pour fiabiliser des solutions data en production.
+L'automatisation s'arrête là pour l'instant. Le dépôt contient un Jenkinsfile avec les étapes prévues, du téléchargement des données au stockage du modèle, mais il appelle des scripts que je n'ai pas encore écrits. Le déploiement sur Kubeflow n'est pas dans le dépôt non plus. La prochaine étape est de découper le notebook en trois scripts, pour que Jenkins puisse les lancer un par un.

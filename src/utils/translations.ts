@@ -44,7 +44,8 @@ export function getPostPath(post: Post, includeBase = true) {
 
 /** Posts publiés et triés, une version par post, dans la langue voulue. */
 export function getLocalizedPosts(posts: Post[], lang: Lang) {
-  const sorted = getSortedPosts(posts);
+  // Les pages de calculs s'ouvrent depuis leur fiche, pas depuis les listes
+  const sorted = getSortedPosts(posts).filter(post => !post.data.calculsDe);
   const groups = new Map<string, Post[]>();
   for (const post of sorted) {
     const key = postGroup(post);
