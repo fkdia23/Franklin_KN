@@ -70,7 +70,7 @@ Sur 173 navires, la médiane de $$|\varepsilon|$$ est de 25 %, et 59 % des navir
 facteur de correction = 1 / (1 + 1.066) = 0.484
 ```
 
-Une régression sur la surface, la vitesse et le type de navire ferait descendre l'erreur médiane à 14 %. Elle n'est pas encore dans l'application.
+Une régression sur la surface, la vitesse et le type de navire ferait descendre l'erreur médiane à 14 %. Elle n'est pas encore dans l'application. [Le calcul à la main](/posts/calculs-maritime-watch-a-la-main/) détaille ces deux chiffres.
 
 Le script complet est dans `calculs/maritime.py`. Il se lance avec Python seul, et les sorties de cette page en viennent.
 
