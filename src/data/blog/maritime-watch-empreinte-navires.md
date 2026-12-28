@@ -43,6 +43,6 @@ Le direct s'arrête à la Finlande, parce que le suivi par satellite est payant.
 
 GitHub Actions refait les bilans et GitHub Pages les publie, sans serveur à payer. Le code est en Python, avec SQLite et FastAPI.
 
-[Voir les calculs : vitesse, CO₂, fin de vie](/posts/calculs-maritime-watch-empreinte-navires/)
+[Voir les calculs : vitesse, CO₂, fin de vie](/posts/calculs-maritime-watch-empreinte-navires/) · [Le calcul de l'erreur, à la main](/posts/calculs-maritime-watch-a-la-main/)
 
 Données : Fintraffic / digitraffic.fi (CC BY 4.0), Wikidata (CC0), IMF PortWatch. Fond de carte : © OpenStreetMap, © CARTO.
