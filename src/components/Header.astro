@@ -6,6 +6,8 @@ import IconArchive from "@/assets/icons/IconArchive.svg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
 import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
+import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
+import IconX from "@/assets/icons/IconX.svg";
 import { SITE } from "@/config";
 import { SOCIALS } from "@/constants";
 import { KNOWLEDGE } from "@/knowledge.config";
@@ -82,8 +84,9 @@ const links = [
 const searchHref = localizePath("/search/", lang);
 const archivesHref = localizePath("/archives/", lang);
 
+// Mobile : zones de clic de 40 px ; desktop : 32 px comme avant
 const iconButton =
-  "flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&>svg]:size-[1.15rem] [&>svg]:stroke-[1.75]";
+  "flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:size-8 [&>svg]:size-[1.15rem] [&>svg]:stroke-[1.75]";
 const scrollButton =
   "absolute top-1 z-10 flex size-7 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:text-foreground [&>svg]:size-4";
 ---
@@ -93,11 +96,16 @@ const scrollButton =
   1. [Franklin KN]  [réseaux]  |  [thème recherche archives]  [FR | EN]
   2. [Posts  <tracks…>  Tags  À propos]
   Quand les onglets dépassent, ils défilent : un fondu et une flèche signalent
-  ceux qui sont cachés (clic = défilement). Sur mobile, les réseaux passent
-  dans le pied de page. Le bouton de thème reste unique : toggle-theme.js
-  cible #theme-btn.
+  ceux qui sont cachés (clic = défilement).
+  Mobile (< 640 px) : une seule ligne collante [Franklin KN  thème recherche ☰],
+  masquée quand on descend et réaffichée quand on remonte. Le bouton ☰ ouvre
+  un panneau avec les onglets, les archives, les réseaux et la langue.
+  Le bouton de thème reste unique : toggle-theme.js cible #theme-btn.
 -->
-<header class="border-b border-border">
+<header
+  data-site-header
+  class="site-header sticky top-0 z-40 border-b border-border bg-background sm:static"
+>
   <a
     id="skip-to-content"
     href="#main-content"
@@ -106,7 +114,7 @@ const scrollButton =
     {t("nav.skip")}
   </a>
 
-  <div class="mx-auto max-w-app px-4 pt-4">
+  <div class="mx-auto max-w-app px-4 py-2 sm:pt-4 sm:pb-0">
     <div class="flex items-center gap-x-2">
       <a
         href={localizePath("/", lang)}
@@ -142,7 +150,7 @@ const scrollButton =
       <span class="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true"
       ></span>
 
-      <div class="ms-auto flex items-center gap-0.5 sm:ms-0">
+      <div class="ms-auto flex items-center sm:ms-0 sm:gap-0.5">
         {
           SITE.lightAndDarkMode && (
             <button
@@ -171,6 +179,7 @@ const scrollButton =
               href={archivesHref}
               class:list={[
                 iconButton,
+                "max-sm:hidden",
                 { "text-foreground": isActive(archivesHref) },
               ]}
               aria-label={t("nav.archives")}
@@ -183,7 +192,7 @@ const scrollButton =
 
         <!-- Langue : la page équivalente dans l'autre langue -->
         <ul
-          class="ms-1.5 flex items-center rounded-md border border-border p-0.5 text-xs font-semibold"
+          class="ms-1.5 hidden items-center rounded-md border border-border p-0.5 text-xs font-semibold sm:flex"
           aria-label={t("nav.language")}
         >
           {
@@ -212,10 +221,24 @@ const scrollButton =
             ))
           }
         </ul>
+
+        <button
+          type="button"
+          data-menu-toggle
+          class:list={[iconButton, "-me-2 sm:hidden"]}
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label={t("nav.openMenu")}
+          data-label-open={t("nav.openMenu")}
+          data-label-close={t("nav.closeMenu")}
+        >
+          <IconMenuDeep class="menu-icon-open" />
+          <IconX class="menu-icon-close hidden" />
+        </button>
       </div>
     </div>
 
-    <div class="relative">
+    <div class="relative hidden sm:block">
       <button
         type="button"
         data-nav-prev
@@ -267,6 +290,126 @@ const scrollButton =
       >
         <IconChevronRight />
       </button>
+    </div>
+  </div>
+
+  <!-- Menu mobile : panneau sous la barre, fermé par ✕, Échap, le fond ou un lien -->
+  <div id="mobile-menu" data-mobile-menu hidden class="sm:hidden">
+    <div
+      data-menu-close
+      class="mobile-menu-backdrop absolute inset-x-0 top-full h-svh bg-black/40"
+      aria-hidden="true"
+    >
+    </div>
+    <div
+      class="mobile-menu-panel absolute inset-x-0 top-full max-h-[calc(100svh-100%)] overflow-y-auto border-b border-border bg-background shadow-lg"
+    >
+      <nav aria-label={t("nav.main")} class="px-2 pt-2">
+        <ul>
+          {
+            links.map(link => {
+              const active = link.active ?? isActive(link.href);
+              return (
+                <li>
+                  <a
+                    href={link.href}
+                    title={link.offline ? t("nav.offline") : link.title}
+                    class:list={[
+                      "flex min-h-12 items-center justify-between gap-3 rounded-md border-s-2 px-3 text-[1.05rem] font-medium transition-colors active:bg-muted",
+                      active
+                        ? "border-accent bg-muted text-foreground"
+                        : "border-transparent text-muted-foreground",
+                      { "opacity-50": link.offline },
+                    ]}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    {link.label}
+                    <IconChevronRight
+                      class="size-4 text-muted-foreground/60 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </li>
+              );
+            })
+          }
+          {
+            SITE.showArchives && (
+              <li class="mt-1 border-t border-border pt-1">
+                <a
+                  href={archivesHref}
+                  class:list={[
+                    "flex min-h-12 items-center gap-3 rounded-md border-s-2 px-3 text-[1.05rem] font-medium transition-colors active:bg-muted [&>svg]:size-[1.15rem] [&>svg]:stroke-[1.75]",
+                    isActive(archivesHref)
+                      ? "border-accent bg-muted text-foreground"
+                      : "border-transparent text-muted-foreground",
+                  ]}
+                  aria-current={isActive(archivesHref) ? "page" : undefined}
+                >
+                  <IconArchive />
+                  {t("nav.archives")}
+                </a>
+              </li>
+            )
+          }
+        </ul>
+      </nav>
+
+      <div
+        class="mt-2 flex items-center justify-between gap-4 border-t border-border px-3 py-3"
+      >
+        <ul class="flex items-center" aria-label={t("nav.socials")}>
+          {
+            SOCIALS.map(social => (
+              <li>
+                <a
+                  href={social.href}
+                  class={iconButton}
+                  title={social.linkTitle}
+                  aria-label={social.linkTitle}
+                  {...(social.href.startsWith("http") && {
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  })}
+                >
+                  <social.icon />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+
+        <ul
+          class="flex items-center rounded-md border border-border p-0.5 text-sm font-semibold"
+          aria-label={t("nav.language")}
+        >
+          {
+            LANGS.map(code => (
+              <li>
+                {code === lang ? (
+                  <span
+                    class="block rounded bg-muted px-3 py-1.5 text-foreground uppercase"
+                    aria-current="true"
+                    title={LANG_NAMES[code]}
+                  >
+                    {code}
+                  </span>
+                ) : (
+                  <a
+                    href={switchHref}
+                    hreflang={code}
+                    lang={code}
+                    title={LANG_NAMES[code]}
+                    class="block rounded px-3 py-1.5 text-muted-foreground uppercase transition-colors hover:text-foreground"
+                  >
+                    {code}
+                  </a>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
   </div>
 </header>
@@ -324,4 +467,94 @@ const scrollButton =
   }
 
   document.addEventListener("astro:page-load", setupNavScroll);
+
+  /**
+   * Mobile : ouverture du menu et header qui se masque quand on descend
+   * (réaffiché dès qu'on remonte, ou quand le menu est ouvert).
+   */
+  function setupMobileHeader() {
+    const header = document.querySelector<HTMLElement>("[data-site-header]");
+    const toggle =
+      document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+    const menu = document.querySelector<HTMLElement>("[data-mobile-menu]");
+    if (!header || !toggle || !menu) return;
+
+    const desktop = window.matchMedia("(min-width: 640px)");
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    const setOpen = (open: boolean, moveFocus = true) => {
+      menu.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute(
+        "aria-label",
+        (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? ""
+      );
+      toggle.querySelector(".menu-icon-open")?.classList.toggle("hidden", open);
+      toggle
+        .querySelector(".menu-icon-close")
+        ?.classList.toggle("hidden", !open);
+      document.documentElement.classList.toggle("menu-open", open);
+      header.removeAttribute("data-hidden");
+      // À l'ouverture, Tab mène directement au panneau (il suit le bouton) ;
+      // à la fermeture au clavier, le focus revient sur le bouton
+      if (!open && moveFocus) toggle.focus();
+    };
+
+    toggle.addEventListener(
+      "click",
+      () => setOpen(toggle.getAttribute("aria-expanded") !== "true"),
+      { signal }
+    );
+    menu.addEventListener(
+      "click",
+      event => {
+        const target = event.target as Element;
+        if (target.closest("a, [data-menu-close]")) setOpen(false, false);
+      },
+      { signal }
+    );
+    document.addEventListener(
+      "keydown",
+      event => {
+        if (event.key === "Escape" && !menu.hidden) setOpen(false);
+      },
+      { signal }
+    );
+    desktop.addEventListener(
+      "change",
+      event => {
+        if (event.matches) setOpen(false, false);
+      },
+      { signal }
+    );
+
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const delta = y - lastY;
+      if (desktop.matches || !menu.hidden) {
+        lastY = y;
+        return;
+      }
+      if (Math.abs(delta) < 8) return;
+      header.toggleAttribute(
+        "data-hidden",
+        delta > 0 && y > header.offsetHeight
+      );
+      lastY = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true, signal });
+
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        controller.abort();
+        document.documentElement.classList.remove("menu-open");
+      },
+      { once: true, signal }
+    );
+  }
+
+  document.addEventListener("astro:page-load", setupMobileHeader);
 </script>

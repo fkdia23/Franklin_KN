@@ -19,6 +19,7 @@
     ul,
     figcaption,
     table,
+    math,
     code {
       @apply text-foreground;
     }
@@ -92,8 +93,7 @@
     /* ===== Callouts / admonitions (style GitHub) ===== */
     .callout {
       --callout-color: var(--color-muted-foreground);
-      @apply my-6 rounded-md border border-s-4 bg-muted/40 px-4 py-3;
-      border-inline-start-color: var(--callout-color);
+      @apply my-6 rounded-md border bg-muted/40 px-4 py-3;
     }
     .callout > :first-child {
       @apply mt-0;

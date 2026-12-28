@@ -2,7 +2,7 @@
 author: Franklin KANA NGUEDIA
 pubDatetime: 2026-01-15T09:00:00.000Z
 modDatetime: 2026-01-15T09:00:00.000Z
-title: Spécialisation de modèles LLM pour des domaines métiers
+title: "Spécialiser un petit modèle de langage avec LoRA"
 slug: llm-finetuning-domaines-metiers
 featured: true
 draft: false
@@ -15,49 +15,23 @@ huggingface: https://huggingface.co/fknguedia/qwen_2.5_coder_sqlagent_pilot
 cover: ../../assets/images/covers/qwen-sql-hf.jpg
 coverAlt: "Carte Hugging Face du modèle fknguedia/qwen_2.5_coder_sqlagent_pilot, fine-tuné avec Unsloth"
 description: >
-  Concevoir et déployer des modèles LLM spécialisés sur des domaines métier
-  via fine-tuning LLaMA/Qwen avec LoRA, puis déploiement autonome sur
-  Hugging Face et infrastructure locale Ollama.
+  Qwen2.5-Coder-0.5B adapté à l'écriture de SQL en n'apprenant que quelques pour cent de ses paramètres.
 ---
 
-J'ai conçu et déployé des **modèles LLM spécialisés** sur des domaines métier (par exemple la médecine préventive), via **fine-tuning de LLaMA/Qwen avec LoRA** et un déploiement autonome combinant **Hugging Face** et une **infrastructure locale Ollama**.
+Qwen2.5-Coder-0.5B compte 494 millions de paramètres. Les réentraîner tous pour lui apprendre une tâche demande beaucoup de mémoire. Avec LoRA, on n'en apprend que 1 à 4 %.
 
-- Modèle Hugging Face : https://huggingface.co/fknguedia/qwen_2.5_coder_sqlagent_pilot
+J'ai utilisé cette méthode pour spécialiser ce petit modèle dans l'écriture de requêtes SQL. Le résultat est publié sur Hugging Face sous le nom qwen_2.5_coder_sqlagent_pilot. L'accès se fait sur demande.
 
----
+Le principe tient en une ligne. La matrice d'origine $$W$$ reste figée, et l'on apprend à côté deux matrices étroites dont le produit la corrige :
 
+$$
+W' = W + \frac{\alpha}{r}\, B A
+$$
 
-- **Spécialisation métier :** adaptation d'un modèle généraliste à un vocabulaire et des tâches spécifiques par fine-tuning LoRA, sans réentraîner l'intégralité des poids.
-- **Déploiement hybride :** publication sur Hugging Face pour le partage et exécution locale via Ollama pour la confidentialité et la maîtrise des coûts.
-- **Industrialisation :** pipeline complet de la curation des données jusqu'au déploiement sécurisé.
+Le rang $$r$$ fixe la taille de $$A$$ et de $$B$$. Avec un rang de 16 sur les sept matrices de chaque couche, il y aurait 8,8 millions de nombres à apprendre au lieu de 494 millions.
 
-## 1. Le défi : un modèle généraliste ne suffit pas pour un métier critique
+Je suis parti d'une version du modèle déjà réduite à 4 bits par Unsloth. Ses poids occupent environ 250 Mo, contre près d'un gigaoctet en 16 bits, et l'entraînement tient alors sur une carte graphique modeste. J'ai entraîné avec Unsloth et TRL. Pour l'usage, je fais tourner le modèle chez moi avec Ollama.
 
-- **Contexte :** les LLM généralistes connaissent mal le vocabulaire, les contraintes réglementaires et les cas d'usage propres à un domaine métier (santé, finance, droit).
-- **Limites :** réponses imprécises, hallucinations sur des termes techniques, absence d'alignement avec les processus internes.
-- **Objectif :** disposer d'un modèle **spécialisé, léger et déployable** localement, capable de raisonner dans le contexte métier.
+Le mot « pilot » dans le nom du modèle est à prendre au sérieux. Je n'ai pas publié de score, donc rien ne permet encore de dire que le modèle spécialisé écrit de meilleures requêtes que l'original. L'étape suivante serait d'exécuter les requêtes des deux modèles sur une même base et de compter celles qui donnent le bon résultat.
 
-## 2. La solution : fine-tuning LoRA et déploiement autonome
-
-- **Fine-tuning paramétrique efficace (PEFT) avec LoRA :** seuls quelques adaptateurs sont entraînés, ce qui réduit drastiquement le coût mémoire et le temps d'entraînement.
-- **Entraînement accéléré avec Unsloth :** entraînement environ **2× plus rapide** grâce à la bibliothèque Unsloth et à la TRL de Hugging Face.
-- **Quantification :** modèle dérivé d'une base `Qwen2.5-Coder-0.5B-Instruct` quantifiée en 4 bits (bnb-4bit) pour une exécution légère.
-
-## 3. Le pipeline complet : de la donnée au déploiement
-
-1. **Curation des données** : collecte, nettoyage et formatage des exemples métier au format instruction/réponse.
-2. **Entraînement** : fine-tuning LoRA avec suivi des métriques de perte et d'overfitting.
-3. **Tests qualité** : évaluation des réponses sur un jeu de validation métier.
-4. **Déploiement sécurisé** : publication gated sur Hugging Face + exécution locale via Ollama.
-
-## 4. Stack technique
-
-- **Modèle de base** : Qwen2.5-Coder-0.5B-Instruct (variante quantifiée 4-bit)
-- **Méthode** : LoRA / PEFT, librairie Unsloth + TRL
-- **Frameworks** : Transformers, Safetensors
-- **Déploiement** : Hugging Face Hub (model card, gating) + Ollama en local
-- **Licence** : Apache-2.0
-
-## 5. Lien avec le poste
-
-Ce projet démontre une expérience concrète dans la **définition et la mise en œuvre d'architectures IA distribuées**, la maîtrise des **environnements cloud et on-premises** ainsi que le **déploiement sécurisé de modèles critiques** — des compétences directement transférables à un poste de Data Scientist orienté MLOps et industrialisation.
+[Voir les calculs : LoRA, rang et mémoire](/posts/calculs-llm-finetuning-domaines-metiers/)

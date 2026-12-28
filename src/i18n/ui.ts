@@ -33,6 +33,8 @@ const fr = {
   "nav.prevTabs": "Onglets précédents",
   "nav.nextTabs": "Onglets suivants",
   "nav.offline": "Désactivé en production (visible en local uniquement)",
+  "nav.openMenu": "Ouvrir le menu",
+  "nav.closeMenu": "Fermer le menu",
 
   // Fil d'Ariane et pages communes
   "breadcrumb.label": "Fil d'Ariane",
@@ -147,6 +149,8 @@ const en: Record<UiKey, string> = {
   "nav.prevTabs": "Previous tabs",
   "nav.nextTabs": "More tabs",
   "nav.offline": "Disabled in production (visible locally only)",
+  "nav.openMenu": "Open menu",
+  "nav.closeMenu": "Close menu",
 
   "breadcrumb.label": "Breadcrumb",
   "breadcrumb.home": "Home",

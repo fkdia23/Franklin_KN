@@ -2,7 +2,7 @@
 author: Franklin KANA NGUEDIA
 pubDatetime: 2026-05-06T09:00:00.000Z
 modDatetime: 2026-05-06T09:00:00.000Z
-title: Chatbot RAG — assistant IA sur base documentaire
+title: "Un premier RAG pour interroger un PDF"
 slug: chatbot-rag-documentaire
 featured: false
 draft: false
@@ -13,45 +13,15 @@ tags:
   - LLM
 github: https://github.com/fkdia23/rag_project
 description: >
-  Conception d'un assistant IA reposant sur une base documentaire :
-  FastAPI + vector DB + LangChain + PostgreSQL + Docker, pour l'ingestion,
-  l'indexation et les requêtes en langage naturel.
+  Chroma, LangChain et Llama 3.2 pour poser des questions à un document. Un projet d'apprentissage, avec ses limites.
 ---
 
-J'ai conçu un **assistant IA de type RAG (Retrieval-Augmented Generation)** reposant sur une base documentaire. L'utilisateur dépose un document (PDF) et interroge son contenu en langage naturel.
+On charge un PDF, on pose une question, et un petit modèle répond à partir du document. C'est mon premier RAG, avec les défauts d'un premier essai.
 
-- Code source : https://github.com/fkdia23/rag_project
+Le fichier est lu avec PyPDFLoader puis découpé en morceaux de 1 000 caractères, qui se recouvrent de 50. Le modèle all-MiniLM-L6-v2 transforme chaque morceau en vecteur et Chroma les range. Pour une question, LangChain récupère les passages les plus proches et les donne à Llama 3.2, dans sa version à un milliard de paramètres. L'interface est en Gradio et l'application se lance avec Docker.
 
----
+Ce modèle a l'avantage de tourner sur une machine ordinaire. Il a aussi les limites de sa taille : il peut mal résumer un passage, ou affirmer une chose que le document ne dit pas. L'application n'affiche pas les passages utilisés, donc l'utilisateur n'a aucun moyen de s'en rendre compte.
 
+Le code recharge le modèle et recalcule tous les vecteurs à chaque question. Pour un PDF de quelques pages l'attente reste supportable, mais il faudrait garder les deux en mémoire dès qu'on pose plusieurs questions sur un même document.
 
-- **RAG complet :** ingestion, indexation vectorielle et requêtes en langage naturel.
-- **Architecture modulaire :** FastAPI + base vectorielle + LangChain + PostgreSQL + Docker.
-- **Industrialisable :** service analytique conteneurisé, prêt à intégrer un système d'information.
-
-## 1. Le défi : exploiter une documentation dense
-
-- **Contexte :** les documents métier (procédures, rapports, manuels) sont riches mais difficiles à interroger rapidement.
-- **Limites :** recherche par mots-clés peu pertinente, lecture manuelle chronophage.
-- **Objectif :** permettre de **poser une question en langage naturel** et d'obtenir une réponse sourcée à partir des documents.
-
-## 2. La solution : un pipeline RAG end-to-end
-
-1. **Ingestion** : dépôt et extraction du contenu des documents.
-2. **Indexation** : découpage en chunks, génération d'embeddings et stockage dans une **base vectorielle**.
-3. **Requête** : recherche des passages les plus pertinents par similarité.
-4. **Génération** : le LLM produit une réponse contextualisée à partir des passages récupérés, orchestré par **LangChain**.
-
-## 3. Stack technique
-
-- **API** : FastAPI (Python)
-- **Orchestration RAG** : LangChain
-- **Base vectorielle** : vector DB pour la recherche sémantique
-- **Base de données** : PostgreSQL pour les métadonnées
-- **Infrastructure** : Docker pour la conteneurisation
-
-## 4. Lien avec le poste
-
-Ce projet met en avant des compétences en **intégration de solutions Big Data**, en **structuration des données** et en **industrialisation de services analytiques** pour des besoins métier — directement alignées avec les missions d'un Data Scientist junior.
-
-> Pour un cas d'usage RAG plus avancé (citations, traçabilité et deep linking vers la source), voir aussi mon article [Construire un RAG fiable, traçable et auditable](/posts/rag-precision-tracabilite).
+J'ai repris le sujet dans un second projet, [un RAG qui cite ses sources à la page près](/posts/rag-precision-tracabilite/). Il affiche les passages utilisés, ce qui manque ici.

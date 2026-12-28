@@ -2,7 +2,7 @@
 author: Franklin KANA NGUEDIA
 pubDatetime: 2026-04-08T09:00:00.000Z
 modDatetime: 2026-04-08T09:00:00.000Z
-title: Pipeline e-commerce temps réel sur Azure
+title: "Un pipeline de ventes sur Azure, de SQL Server à Power BI"
 slug: pipeline-ecommerce-temps-reel
 featured: false
 draft: false
@@ -15,57 +15,15 @@ github: https://github.com/fkdia23/az_dataEngineer_E2E
 cover: ../../assets/images/covers/azure-medallion.png
 coverAlt: "Architecture Azure : Data Factory, Data Lake Bronze/Silver/Gold, Databricks, Synapse et Power BI"
 description: >
-  Conception d'un pipeline Big Data temps réel pour ingérer, transformer
-  et restituer des indicateurs commerciaux, avec une architecture
-  médaillon Bronze/Silver/Gold sur Azure.
+  Data Factory, Databricks et Synapse préparent chaque jour les ventes d'une base d'exemple pour un tableau de bord Power BI.
 ---
 
-J'ai conçu un **pipeline Big Data temps réel** pour ingérer, transformer et restituer des indicateurs commerciaux, de la base source jusqu'aux tableaux de bord décisionnels.
+Qui achète quoi, entre hommes et femmes, dans chaque catégorie de produits ? Ce projet d'apprentissage répond à cette question, posée par une entreprise fictive, avec un tableau de bord Power BI et un pipeline Azure complet derrière.
 
-- Code source : https://github.com/fkdia23/az_dataEngineer_E2E
+Les données viennent d'AdventureWorks, la base d'exemple de Microsoft, installée sur un SQL Server local. Data Factory copie ses tables chaque jour vers un Data Lake. Elles y passent par trois dossiers.
 
----
+Bronze contient les tables telles quelles, en Parquet. Un notebook Databricks parcourt ensuite toutes les colonnes dont le nom contient « Date », les ramène au format année-mois-jour et enregistre le résultat en Delta dans Silver. Un second notebook renomme les colonnes pour Gold, où CustomerID devient customer_id. Synapse expose enfin chaque table de Gold sous forme de vue, que Power BI interroge.
 
-### Objectifs
+Une procédure SQL crée ces vues à partir du nom de la table. Ajouter une table à la source ne demande donc aucune modification des notebooks, puisqu'ils parcourent les dossiers. Les mots de passe sont dans Key Vault.
 
-- **Architecture médaillon :** organisation des données en couches Bronze → Silver → Gold pour une qualité progressive.
-- **Bout en bout (E2E) :** de la base on-premise jusqu'à la visualisation Power BI.
-- **Gouvernance intégrée :** sécurité gérée via Azure Active Directory et Key Vaults.
-
-## 1. Le défi : valoriser les données commerciales en continu
-
-- **Contexte :** les indicateurs commerciaux doivent être disponibles rapidement pour piloter l'activité.
-- **Limites des traitements batch classiques :** latence trop élevée, données figées.
-- **Objectif :** un pipeline **distribué, temps réel et résilient** pour la valorisation continue des données.
-
-## 2. La solution : un pipeline end-to-end sur Azure
-
-1. **Ingestion** : extraction depuis une base on-premise via **Azure Data Factory**.
-2. **Stockage en couches** : **Azure Data Lake Storage Gen2** organisé en zones Bronze, Silver et Gold.
-3. **Transformation** : nettoyage et enrichissement avec **Azure Databricks** (Spark).
-4. **Modélisation analytique** : **Azure Synapse Analytics** pour l'entreposage et les requêtes.
-5. **Restitution** : tableaux de bord **Power BI Embedded**.
-
-## 3. Architecture médaillon
-
-- **Bronze** : données brutes ingérées telles quelles.
-- **Silver** : données nettoyées, dédupliquées et conformées.
-- **Gold** : données agrégées et prêtes pour l'analyse métier.
-
-## 4. Sécurité et gouvernance
-
-- **Azure Active Directory** : gestion des identités et des accès.
-- **Azure Key Vaults** : stockage sécurisé des secrets et clés.
-
-## 5. Stack technique
-
-- **Ingestion** : Azure Data Factory
-- **Stockage** : Azure Data Lake Storage Gen2
-- **Traitement** : Azure Databricks (Spark)
-- **Entrepôt** : Azure Synapse Analytics
-- **Visualisation** : Power BI Embedded
-- **Sécurité** : Azure Active Directory, Key Vaults
-
-## 6. Lien avec le poste
-
-Ce projet démontre une expertise en **architecture distribuée**, en **Data Lake / Data Warehouse**, en **traitement temps réel** et dans la mise en œuvre de **pipelines end-to-end** pour la valorisation des données — compétences clés pour un poste data orienté ingénierie.
+Le traitement tourne une fois par jour et recopie tout à chaque passage. C'est suffisant pour une petite base d'exemple. Sur une vraie base de commandes, je ne chargerais que les lignes modifiées depuis la veille, à partir de la colonne ModifiedDate. Je déplacerais aussi le calcul des ventes par catégorie dans Gold, qui ne contient pour l'instant que des tables renommées.
